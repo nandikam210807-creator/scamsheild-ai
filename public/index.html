@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCAMSHIELD AI - Think Before You Click</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><div class="logo">🛡️</div><h1>SCAMSHIELD AI</h1><small data-i18n="tagline">Think Before You Click</small></div>
+    <button data-page="dashboard" class="active" onclick="showPage('dashboard')"><i>📊</i><span data-i18n="navDashboard">Security Dashboard</span></button>
+    <button data-page="message" onclick="showPage('message')"><i>💬</i><span data-i18n="navMessage">Smart Message Scan</span></button>
+    <button data-page="url" onclick="showPage('url')"><i>🔗</i><span data-i18n="navUrl">URL Scan</span></button>
+    <button data-page="image" onclick="showPage('image')"><i>🖼️</i><span data-i18n="navImage">Screenshot OCR Scan</span></button>
+    <button data-page="history" onclick="showPage('history')"><i>🕘</i><span data-i18n="navHistory">Scan History</span></button>
+    <button data-page="help" onclick="showPage('help')"><i>🆘</i><span data-i18n="navHelp">Scam Help</span></button>
+    <button data-page="how" onclick="showPage('how')"><i>ℹ️</i><span data-i18n="navHow">How It Works</span></button>
+    <button id="langBtn" class="lang" onclick="toggleLang()">தமிழ்</button>
+  </aside>
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="banner"><h2 data-i18n="navDashboard">Security Dashboard</h2><p data-i18n="tagline">Think Before You Click</p><p id="engineStatus" class="engine"></p></div>
+      <div class="cards">
+        <div class="card"><span data-i18n="total">Total Scans</span><strong id="statTotal">0</strong></div>
+        <div class="card"><span data-i18n="threats">Threats Flagged</span><strong id="statThreats" class="bad">0</strong></div>
+        <div class="card"><span data-i18n="safeRate">Safe Rate</span><strong id="statRate" class="good">-</strong></div>
+        <div class="card"><span data-i18n="avg">Average Risk</span><strong id="statAvg">0</strong></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3 data-i18n="breakdown">Results</h3>
+          <div class="donutRow"><div id="donut" class="donut"><b id="donutNum">0</b></div><ul id="legend"></ul></div></div>
+        <div class="panel"><h3 data-i18n="byType">Scans by type</h3><div id="typeBars"></div></div>
+        <div class="panel"><h3 data-i18n="recent">Recent scans</h3><ul id="recent" class="list"></ul></div>
+        <div class="panel"><h3 data-i18n="tips">Safety tips</h3>
+          <ul class="list"><li data-i18n="tip1"></li><li data-i18n="tip2"></li><li data-i18n="tip3"></li></ul></div>
+      </div>
+    </section>
+
+    <section id="message" class="page">
+      <h2 data-i18n="navMessage">Smart Message Scan</h2>
+      <textarea id="msgInput" rows="6" placeholder="Paste a suspicious SMS, email or WhatsApp message..."></textarea>
+      <button class="go" onclick="scan('/api/scan/message', {text: $('msgInput').value}, 'msgResult')" data-i18n="scanBtn">Scan</button>
+      <button onclick="loadSample('msgInput','msg')" data-i18n="sample">Load sample</button>
+      <div id="msgResult" class="result"></div>
+      <p class="note" data-i18n="privacy">Privacy: scans are saved only in this browser. When Gemini AI is on, the text you scan is sent to Google for analysis.</p>
+    </section>
+
+    <section id="url" class="page">
+      <h2 data-i18n="navUrl">URL Scan</h2>
+      <input id="urlInput" type="text" placeholder="https://example.com/login">
+      <button class="go" onclick="scan('/api/scan/url', {url: $('urlInput').value}, 'urlResult')" data-i18n="scanBtn">Scan</button>
+      <button onclick="loadSample('urlInput','url')" data-i18n="sample">Load sample</button>
+      <div id="urlResult" class="result"></div>
+    </section>
+
+    <section id="image" class="page">
+      <h2 data-i18n="navImage">Screenshot OCR Scan</h2>
+      <input id="imgInput" type="file" accept="image/*">
+      <button class="go" onclick="scanImage()" data-i18n="scanBtn">Scan</button>
+      <pre id="ocrText"></pre>
+      <div id="imgResult" class="result"></div>
+      <p class="note" data-i18n="privacy">Privacy: scans are saved only in this browser. When Gemini AI is on, the text you scan is sent to Google for analysis.</p>
+    </section>
+
+    <section id="history" class="page">
+      <h2 data-i18n="navHistory">Scan History</h2>
+      <div class="tools">
+        <input id="search" type="text" placeholder="Search..." oninput="drawHistory()">
+        <select id="filter" onchange="drawHistory()"><option value="all">All</option><option>Safe</option><option>Suspicious</option><option>Dangerous</option></select>
+        <button onclick="exportCsv()" data-i18n="export">Export CSV</button>
+        <button onclick="clearHistory()" data-i18n="clear">Clear history</button>
+      </div>
+      <table><thead><tr><th>Time</th><th>Type</th><th>Input</th><th>Score</th><th>Verdict</th></tr></thead><tbody id="historyBody"></tbody></table>
+    </section>
+
+    <section id="help" class="page">
+      <h2 data-i18n="navHelp">Scam Help</h2>
+      <div id="helpBody"></div>
+    </section>
+
+    <section id="how" class="page">
+      <h2 data-i18n="navHow">How It Works</h2>
+      <div class="flow"><span>You enter text, link or image</span><b>&rarr;</b><span>Browser sends it to the server</span><b>&rarr;</b>
+        <span>detector.js adds points for warning signs</span><b>&rarr;</b><span>Gemini AI (if enabled) double-checks and explains</span><b>&rarr;</b><span>Score becomes a verdict</span><b>&rarr;</b><span>Saved in your browser only</span></div>
+      <h3>The rules</h3>
+      <ul>
+        <li>Messages: +12 per scam word (OTP, lottery, KYC...), +15 for a link, +20 for a money request.</li>
+        <li>URLs: +20 no HTTPS, +30 IP address, +25 "@", +20 shortened link, +8 per suspicious word, and more.</li>
+        <li>Score 0-29 = Safe, 30-59 = Suspicious, 60+ = Dangerous.</li>
+      </ul>
+      <h3>Try an example</h3>
+      <p class="panel">"Urgent! Your KYC is blocked. Click here to verify: http://bit.ly/x1"<br>
+        urgent +12, kyc +12, blocked +12, click here +12, verify +12, link +15 = 75 &rarr; <b class="bad">Dangerous</b></p>
+      <p>Screenshots are read by Gemini (English and Tamil) when an API key is set, otherwise by Tesseract.js. The same message rules then run on the text.</p>
+      <p>With a Gemini key, the AI can only <b>raise</b> a score, never lower it, and it explains the verdict in the language you pick. Without a key the app runs on the rules alone.</p>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
